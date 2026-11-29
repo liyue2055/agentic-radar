@@ -871,6 +871,32 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                 "(gate 25)"
             )
 
+    # 26. Orphan-lead interpretation gate (2026-11-29 reflection):
+    #     a What happened bullet whose item ID appears in none of
+    #     Why it matters, Connections or Where this points got a
+    #     headline with no interpretation — on 2026-11-29 [1150]
+    #     (MiniMax H3 Image, a release-notes listing) led with no
+    #     analysis line and no weights/license artifact checked.
+    #     Every lead must earn its place with at least one
+    #     interpretation citation, or be demoted to Watch.
+    if what_happened:
+        interp_26 = "\n".join(
+            sections.get(name, "") for name in
+            ("Why it matters", "Connections", "Where this points"))
+        interp_ids_26 = set(ID_RE.findall(interp_26))
+        for ln in what_happened.splitlines():
+            if not ln.lstrip().startswith("- "):
+                continue
+            for cited in ID_RE.findall(ln):
+                if cited not in interp_ids_26:
+                    problems.append(
+                        "orphan-lead gate: "
+                        f"[{cited}] leads in What happened but appears "
+                        "in none of Why it matters, Connections or "
+                        "Where this points — give it an interpretation "
+                        "line or demote it to Watch (gate 26)"
+                    )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
