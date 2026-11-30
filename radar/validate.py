@@ -897,6 +897,45 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                         "line or demote it to Watch (gate 26)"
                     )
 
+    # 27. Bare changelog-attribution gate (2026-11-30 reflection):
+    #     gates 19/20 require the word "official" or a launch post /
+    #     blog / release-notes attribution, and gate 21 only fires on
+    #     [announced-live]/[announced-coming] bullets, so a lead can
+    #     cite a vendor changelog through a secondary URL by wording
+    #     alone — on 2026-11-30 [1162] ran "per the Nov 23 changelog"
+    #     on claude-news.today and [1157] cited the Gemini API
+    #     changelog via ramadigital.id, neither tagged announced-live.
+    #     A bare "per the ... changelog" attribution must cite a raw
+    #     item whose URL host IS a primary host.
+    if items and what_happened:
+        by_id_27 = {str(it["id"]): it for it in items}
+        claimed_changelog_27 = re.compile(
+            r"per\s+the\s+[^.\n]{0,50}?changelog",
+            re.IGNORECASE)
+
+        def _url_is_primary_host_27(item) -> bool:
+            if not item:
+                return False
+            url = (item.get("url") or "").lower()
+            host = re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+            return host in PRIMARY_HOSTS or any(
+                host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+
+        for ln in [b for b in what_happened.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            if not claimed_changelog_27.search(ln):
+                continue
+            cited_27 = ID_RE.findall(ln)
+            if cited_27 and not any(
+                    _url_is_primary_host_27(by_id_27.get(c)) for c in cited_27):
+                problems.append(
+                    "bare changelog-attribution gate: What happened "
+                    "line attributes a claim to a changelog but no "
+                    "cited raw item has a primary-host URL: "
+                    f"{ln.strip()[:120]} — fetch the changelog itself "
+                    "or demote it to Missed / watch (gate 27)"
+                )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
