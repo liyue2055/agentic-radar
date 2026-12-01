@@ -936,6 +936,43 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                     "or demote it to Missed / watch (gate 27)"
                 )
 
+    # 28. Per-lead secondary-source tag gate (2026-12-01 reflection):
+    #     gate 25 only fails a slate with NO primary-host lead, so a
+    #     digest can headline secondary-only items untagged as long
+    #     as one or two other leads are primary — on 2026-12-01 five
+    #     of nine leads rested on secondary URLs alone ([1180]
+    #     claude-news.today, [1182] techcrunch.com, [1179] cor.ax,
+    #     [1172] gradually.ai, [1175] nrb.bg) with no [single source]
+    #     tag. Every What happened bullet must either cite a raw
+    #     item whose URL host IS a primary host, or carry the
+    #     [single source] tag in the bullet itself.
+    if items and what_happened:
+        by_id_28 = {str(it["id"]): it for it in items}
+        single_source_28 = re.compile(r"\[single source\]", re.IGNORECASE)
+
+        def _url_is_primary_host_28(item) -> bool:
+            if not item:
+                return False
+            url = (item.get("url") or "").lower()
+            host = re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+            return host in PRIMARY_HOSTS or any(
+                host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+
+        for ln in [b for b in what_happened.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            cited_28 = ID_RE.findall(ln)
+            if not cited_28 or single_source_28.search(ln):
+                continue
+            if not any(_url_is_primary_host_28(by_id_28.get(c))
+                       for c in cited_28):
+                problems.append(
+                    "per-lead secondary-source gate: What happened "
+                    "line cites no raw item with a primary-host URL "
+                    "and carries no [single source] tag: "
+                    f"{ln.strip()[:120]} — fetch the primary source "
+                    "or tag the lead [single source] (gate 28)"
+                )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
