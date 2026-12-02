@@ -973,6 +973,45 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                     "or tag the lead [single source] (gate 28)"
                 )
 
+    # 29. Why-section secondary-source tag gate (2026-12-02 reflection):
+    #     gate 28 disciplines What happened, but "Why it matters"
+    #     bullets restate factual claims (specs, prices, dates) and
+    #     can rest on weaker sourcing than the lead they interpret —
+    #     on 2026-12-02 Ergo's Why bullet leaned on Reuters [1213]
+    #     for the 1.1T / 55B-active / Trainium3 specs the primary
+    #     AWS items do not state, saved only by a trailing [1217]
+    #     cite. Every Why bullet must either cite a raw item whose
+    #     URL host IS a primary host, or carry the [single source]
+    #     tag in the bullet itself.
+    why_it_matters = sections.get("Why it matters", "")
+    if items and why_it_matters:
+        by_id_29 = {str(it["id"]): it for it in items}
+        single_source_29 = re.compile(r"\[single source\]", re.IGNORECASE)
+
+        def _url_is_primary_host_29(item) -> bool:
+            if not item:
+                return False
+            url = (item.get("url") or "").lower()
+            host = re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+            return host in PRIMARY_HOSTS or any(
+                host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+
+        for ln in [b for b in why_it_matters.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            cited_29 = ID_RE.findall(ln)
+            if not cited_29 or single_source_29.search(ln):
+                continue
+            if not any(_url_is_primary_host_29(by_id_29.get(c))
+                       for c in cited_29):
+                problems.append(
+                    "why-section secondary-source gate: Why it "
+                    "matters line cites no raw item with a "
+                    "primary-host URL and carries no [single source] "
+                    f"tag: {ln.strip()[:120]} — cite the primary "
+                    "source or tag the bullet [single source] "
+                    "(gate 29)"
+                )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
