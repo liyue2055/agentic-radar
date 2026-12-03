@@ -1012,6 +1012,43 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                     "(gate 29)"
                 )
 
+    # 30. Where-section secondary-source tag gate (2026-12-03 reflection):
+    #     gates 28/29 discipline What happened and Why it matters, but
+    #     "Where this points" bullets make forward claims and can rest
+    #     on weaker sourcing than either — on 2026-12-03 the bearish
+    #     M4 bullet cited only [1242] (dataconomy.com) and [1233]
+    #     (testingcatalog.com), no primary-host URL and no tag. Every
+    #     Where bullet must either cite a raw item whose URL host IS
+    #     a primary host, or carry the [single source] tag itself.
+    where_this_points = sections.get("Where this points", "")
+    if items and where_this_points:
+        by_id_30 = {str(it["id"]): it for it in items}
+        single_source_30 = re.compile(r"\[single source\]", re.IGNORECASE)
+
+        def _url_is_primary_host_30(item) -> bool:
+            if not item:
+                return False
+            url = (item.get("url") or "").lower()
+            host = re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+            return host in PRIMARY_HOSTS or any(
+                host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+
+        for ln in [b for b in where_this_points.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            cited_30 = ID_RE.findall(ln)
+            if not cited_30 or single_source_30.search(ln):
+                continue
+            if not any(_url_is_primary_host_30(by_id_30.get(c))
+                       for c in cited_30):
+                problems.append(
+                    "where-section secondary-source gate: Where this "
+                    "points line cites no raw item with a "
+                    "primary-host URL and carries no [single source] "
+                    f"tag: {ln.strip()[:120]} — cite the primary "
+                    "source or tag the bullet [single source] "
+                    "(gate 30)"
+                )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
