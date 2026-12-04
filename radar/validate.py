@@ -1049,6 +1049,44 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                     "(gate 30)"
                 )
 
+    # 31. Connections secondary-source tag gate (2026-12-04 reflection):
+    #     gates 28-30 discipline What happened, Why it matters and
+    #     Where this points, but Connections bullets assert a link
+    #     between items and can rest entirely on secondary reports —
+    #     on 2026-12-04 both connections ([1257]<->[1258] and
+    #     [1243]<->[1258]) cited zero primary-host items, untagged.
+    #     Every Connections bullet must either cite a raw item whose
+    #     URL host IS a primary host, or carry the [single source]
+    #     tag in the bullet itself.
+    connections = sections.get("Connections", "")
+    if items and connections:
+        by_id_31 = {str(it["id"]): it for it in items}
+        single_source_31 = re.compile(r"\[single source\]", re.IGNORECASE)
+
+        def _url_is_primary_host_31(item) -> bool:
+            if not item:
+                return False
+            url = (item.get("url") or "").lower()
+            host = re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+            return host in PRIMARY_HOSTS or any(
+                host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+
+        for ln in [b for b in connections.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            cited_31 = ID_RE.findall(ln)
+            if not cited_31 or single_source_31.search(ln):
+                continue
+            if not any(_url_is_primary_host_31(by_id_31.get(c))
+                       for c in cited_31):
+                problems.append(
+                    "connections secondary-source gate: Connections "
+                    "line cites no raw item with a "
+                    "primary-host URL and carries no [single source] "
+                    f"tag: {ln.strip()[:120]} — cite the primary "
+                    "source or tag the bullet [single source] "
+                    "(gate 31)"
+                )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
