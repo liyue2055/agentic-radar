@@ -1087,6 +1087,40 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                     "(gate 31)"
                 )
 
+    # 32. Single-source lead follow-up gate (2026-12-05 reflection):
+    #     a lead tagged [single source] in What happened rests on
+    #     secondary sourcing, so the missing primary must be tracked
+    #     as its own follow-up — on 2026-12-05 the Codex CLI 0.174.0
+    #     lead [1261] rested on a secondary report of the official
+    #     openai/codex GitHub release with no Missed / watch line
+    #     queueing that fetch. Every [single source] lead must have a
+    #     Missed / watch line citing the same item ID and naming the
+    #     primary source to fetch (fetch / primary wording).
+    if what_happened:
+        missed_32 = sections.get("Missed / watch", "")
+        single_source_32 = re.compile(r"\[single source\]", re.IGNORECASE)
+        followup_32 = re.compile(r"fetch|primary", re.IGNORECASE)
+        tracked_32 = set()
+        for ln in [b for b in missed_32.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            if followup_32.search(ln):
+                tracked_32.update(ID_RE.findall(ln))
+        for ln in [b for b in what_happened.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            if not single_source_32.search(ln):
+                continue
+            for cited_32 in ID_RE.findall(ln):
+                if cited_32 not in tracked_32:
+                    problems.append(
+                        "single-source lead follow-up gate: What "
+                        f"happened lead [{cited_32}] is tagged "
+                        "[single source] but has no Missed / watch "
+                        "line citing it and naming the primary "
+                        "source to fetch — add the tracked follow-up "
+                        f"or verify the lead to primary: {ln.strip()[:120]} "
+                        "(gate 32)"
+                    )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
