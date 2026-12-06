@@ -1,0 +1,94 @@
+{
+  "date": "5 DECEMBER 2026",
+  "tagline": "Agent work moves off the laptop into the cloud",
+  "themes": [
+    {
+      "title": "Coding CLIs go cloud",
+      "items": [
+        "Claude Code",
+        "Codex CLI",
+        "Plugins"
+      ],
+      "icon": "cloud"
+    },
+    {
+      "title": "Managed agent infra",
+      "items": [
+        "Bedrock",
+        "AWS preview",
+        "Mistral"
+      ],
+      "icon": "building"
+    },
+    {
+      "title": "Watch: primaries due",
+      "items": [
+        "MiniMax M4",
+        "Gemini 4",
+        "Muse Charm"
+      ],
+      "icon": "layers"
+    }
+  ],
+  "constraints": [
+    "Preview, not GA",
+    "Single-source lead",
+    "Weights unreleased"
+  ],
+  "stories": [
+    {
+      "org": "ANTHROPIC",
+      "category": "CLAUDE CODE 2.1.337",
+      "lines": [
+        "Claude Code v2.1.337 installs plugins straight from any git address, no marketplace needed.",
+        "/plugin install works right away; skills gain a Run in background option."
+      ],
+      "takeaway": "Plugin sharing drops to zero friction for teams."
+    },
+    {
+      "org": "OPENAI",
+      "category": "CODEX CLI 0.174.0",
+      "lines": [
+        "Codex CLI 0.174.0 adds codex --cloud to start a Cloud chat from the terminal.",
+        "Agent Command Center docks local and Cloud tasks beside full-screen chat."
+      ],
+      "takeaway": "Cloud runs move inside the terminal developers live in."
+    },
+    {
+      "org": "AWS",
+      "category": "MANAGED AGENTS",
+      "lines": [
+        "Claude Managed Agents for Bedrock is in preview in 14 AWS Regions.",
+        "AWS runs the service; no extra charge beyond models and resources."
+      ],
+      "takeaway": "Agent harness becomes purchasable AWS infrastructure."
+    },
+    {
+      "org": "MINIMAX",
+      "category": "WATCH - M4 PRICING",
+      "lines": [
+        "MiniMax M4 is live on the paid API at $0.80 / $3.10 per 1M tokens.",
+        "No dated MiniMax primary or weights artifact yet; weights still promised."
+      ],
+      "takeaway": "Priced but unproven until the weights actually ship."
+    },
+    {
+      "org": "GOOGLE",
+      "category": "WATCH - GEMINI 4",
+      "lines": [
+        "Gemini 4 Neon Search AI Mode rollout reported for Pro and Ultra subscribers.",
+        "Claim rests on a secondary explainer; Google's own post still unfetched."
+      ],
+      "takeaway": "Global rollout, still waiting on Google's own word."
+    },
+    {
+      "org": "META",
+      "category": "WATCH - MUSE CHARM",
+      "lines": [
+        "Muse Charm sales reportedly beat expectations, per CTO Bosworth's remarks.",
+        "Claim rests on one secondary report; Meta's own statement unfetched."
+      ],
+      "takeaway": "A hit, if the single source holds up."
+    }
+  ]
+}
