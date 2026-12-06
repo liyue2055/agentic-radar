@@ -663,8 +663,14 @@ def main() -> None:
     markdown = build_digest(day)
     items = db.items_on(day)
     expected_ids = [str(it["id"]) for it in items]
+    import sqlite3 as _sqlite3
+    _conn = db.connect()
+    _conn.row_factory = _sqlite3.Row
+    prior_items = [dict(r) for r in _conn.execute(
+        "SELECT * FROM items WHERE day < ?", (day,)).fetchall()]
+    _conn.close()
     problems = validate.check_digest(markdown, expected_ids=expected_ids,
-                                     items=items)
+                                     items=items, prior_items=prior_items)
     if problems:
         print(f"digest failed pre-publish validation for {day}:", file=sys.stderr)
         for p in problems:

@@ -137,7 +137,8 @@ def _sections(markdown: str) -> dict[str, str]:
     return {k: "\n".join(v) for k, v in sections.items()}
 
 
-def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
+def check_digest(markdown: str, expected_ids=None, items=None,
+                 prior_items=None) -> list[str]:
     """Return a list of blocking problems; empty means the digest is clean.
 
     expected_ids: raw item ids collected for the day. When given, every
@@ -145,6 +146,10 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
     items: raw item dicts for the day. When given, the primary-URL
     propagation gate (section 7) can check [no primary link] tags
     against what the raw items actually cite.
+    prior_items: raw item dicts from previous days. When given, the
+    cross-day duplicate-lead gate (gate 33) can check today's leads
+    against stories already collected — and, via the recall gate,
+    already published — on earlier days.
     """
     problems: list[str] = []
 
@@ -1121,6 +1126,73 @@ def check_digest(markdown: str, expected_ids=None, items=None) -> list[str]:
                         "(gate 32)"
                     )
 
+    # 33. Cross-day duplicate-lead gate (2026-12-06 reflection):
+    #     a story already covered on a previous day must not be re-led
+    #     under a newly collected item ID — on 2026-12-06 both leads
+    #     were repeats: Bedrock [1298] is the same AWS What's New URL
+    #     that led on Dec 5 as [1277], and Gemini 4 Live [1299] is the
+    #     Dec 2 launch Dec 5's digest itself called already covered
+    #     and "not new". A lead fails when its item URL matches a
+    #     prior day's item URL, or its title is a near-duplicate of a
+    #     prior day's item title (token containment >= 0.7; titles
+    #     whose version numbers differ are exempt, so a new point
+    #     release of the same product is not a duplicate).
+    if what_happened and items and prior_items:
+        def _norm_url_33(u):
+            return (u or "").strip().lower().rstrip("/")
+
+        def _title_tokens_33(t):
+            return set(re.findall(r"[a-z0-9]+", (t or "").lower()))
+
+        def _versions_33(t):
+            return set(re.findall(r"\d+\.\d+(?:\.\d+)?", (t or "").lower()))
+
+        prior_urls_33 = {}
+        prior_titles_33 = []
+        for pit in prior_items:
+            pu = _norm_url_33(pit.get("url"))
+            if pu:
+                prior_urls_33.setdefault(pu, pit)
+            prior_titles_33.append(pit)
+        items_by_id_33 = {str(it.get("id")): it for it in items}
+        for ln in [b for b in what_happened.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            for cited_33 in ID_RE.findall(ln):
+                it_33 = items_by_id_33.get(cited_33)
+                if not it_33:
+                    continue
+                dup_33 = None
+                url_33 = _norm_url_33(it_33.get("url"))
+                if url_33 and url_33 in prior_urls_33:
+                    dup_33 = prior_urls_33[url_33]
+                else:
+                    toks_33 = _title_tokens_33(it_33.get("title"))
+                    vers_33 = _versions_33(it_33.get("title"))
+                    if toks_33:
+                        for pit in prior_titles_33:
+                            ptoks_33 = _title_tokens_33(pit.get("title"))
+                            if not ptoks_33:
+                                continue
+                            pvers_33 = _versions_33(pit.get("title"))
+                            if vers_33 and pvers_33 and vers_33 != pvers_33:
+                                continue
+                            containment_33 = (
+                                len(toks_33 & ptoks_33)
+                                / min(len(toks_33), len(ptoks_33)))
+                            if containment_33 >= 0.7:
+                                dup_33 = pit
+                                break
+                if dup_33 is not None:
+                    problems.append(
+                        "cross-day duplicate-lead gate: What happened "
+                        f"lead [{cited_33}] duplicates prior item "
+                        f"[{dup_33.get('id')}] from {dup_33.get('day')} "
+                        "already covered on a previous day — demote it "
+                        "to Watch as background instead of re-leading "
+                        f"it under a new item ID: {ln.strip()[:120]} "
+                        "(gate 33)"
+                    )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
@@ -1153,15 +1225,22 @@ if __name__ == "__main__":
         text = fh.read()
     expected_ids = None
     items = None
+    prior_items = None
     try:
         import os
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import db
         items = db.items_on(day)
         expected_ids = [str(it["id"]) for it in items]
+        conn = db.connect()
+        conn.row_factory = __import__("sqlite3").Row
+        prior_items = [dict(r) for r in conn.execute(
+            "SELECT * FROM items WHERE day < ?", (day,)).fetchall()]
+        conn.close()
     except Exception:
         pass
-    problems = check_digest(text, expected_ids=expected_ids, items=items)
+    problems = check_digest(text, expected_ids=expected_ids, items=items,
+                            prior_items=prior_items)
     if problems:
         print("VALIDATION FAILED:")
         for p in problems:
