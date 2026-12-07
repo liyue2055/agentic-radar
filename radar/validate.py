@@ -1193,6 +1193,57 @@ def check_digest(markdown: str, expected_ids=None, items=None,
                         "(gate 33)"
                     )
 
+    # 34. Attributed-source URL gate (2026-12-07 reflection):
+    #     a lead that credits a score, measurement or claim to a
+    #     named evaluator/source must cite that source's own page,
+    #     not a secondary retelling of it — on 2026-12-07 the M4
+    #     lead [1305] credited Artificial Analysis with the 47
+    #     Intelligence Index score while its raw item URL was
+    #     insidechinaai.com, a third-party summary of AA's index,
+    #     and the AA model page itself was still only a Watch fetch.
+    #     When a What happened bullet names a known evaluator in a
+    #     measurement context (score / index / benchmark / measured),
+    #     at least one cited item's URL host must be that evaluator's
+    #     own host, else the lead is demoted to Watch until fetched.
+    if items and what_happened:
+        evaluators_34 = {
+            "artificial analysis": ("artificialanalysis.ai",),
+            "hugging face": ("huggingface.co",),
+            "arxiv": ("arxiv.org",),
+            "edgar": ("sec.gov",),
+        }
+        measure_34 = re.compile(
+            r"score|index|benchmark|measur|evaluat|rating", re.IGNORECASE)
+        by_id_34 = {str(it["id"]): it for it in items}
+
+        def _host_34(item):
+            url = ((item or {}).get("url") or "").lower()
+            return re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+
+        for ln in [b for b in what_happened.splitlines()
+                   if b.lstrip().startswith("- ")]:
+            if not measure_34.search(ln):
+                continue
+            low_34 = ln.lower()
+            for name_34, hosts_34 in evaluators_34.items():
+                if name_34 not in low_34:
+                    continue
+                cited_34 = ID_RE.findall(ln)
+                if not cited_34:
+                    continue
+                if not any(
+                        _host_34(by_id_34.get(c)) == h
+                        or _host_34(by_id_34.get(c)).endswith("." + h)
+                        for c in cited_34 for h in hosts_34):
+                    problems.append(
+                        "attributed-source gate: What happened lead "
+                        f"credits {name_34} with a measurement but "
+                        "cites no raw item on that source's own host "
+                        f"({', '.join(hosts_34)}) — fetch the "
+                        "attributed source's own page or demote the "
+                        f"lead to Watch: {ln.strip()[:120]} (gate 34)"
+                    )
+
     # 14. Lead / Orphaned contradiction (2026-11-17 reflection):
     #     an item cannot lead in What happened and also be listed
     #     in the Orphaned section as deserving no further analysis —
