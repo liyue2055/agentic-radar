@@ -8,6 +8,7 @@ BEATS = {
     "codex": [
         "OpenAI Codex release",
         "ChatGPT Codex agent update",
+        "site:github.com openai/codex releases",
     ],
     "meta": [
         "Meta AI agent news",
