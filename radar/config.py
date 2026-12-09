@@ -17,6 +17,8 @@ BEATS = {
     "muse": [
         "Muse Spark",
         "Meta Muse agent",
+        "site:research.meta.ai Muse Ember",
+        "site:artificialanalysis.ai Muse Ember",
     ],
     "gemini": [
         "Google Gemini agent release",
