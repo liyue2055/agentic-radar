@@ -55,6 +55,11 @@ PRIMARY_HOSTS = (
     # docs, and AI Studio are primary surfaces too — [908] was falsely
     # called no-primary despite its AWS What's New + Bedrock card.
     "aws.amazon.com", "developers.meta.com", "aistudio.google.com",
+    # 2026-12-10 reflection: MiniMax's own blog and UK official sources
+    # are primary surfaces too — [1363] was falsely called no-primary
+    # despite its minimax.io URL, and gov.uk (the CMA, and AISI via
+    # aisi.gov.uk) could never pass the host gates at all.
+    "minimax.io", "gov.uk",
 )
 
 # Phrases in a raw summary that cite a primary source even when the
