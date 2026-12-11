@@ -1168,8 +1168,24 @@ def check_digest(markdown: str, expected_ids=None, items=None,
                     continue
                 dup_33 = None
                 url_33 = _norm_url_33(it_33.get("url"))
+                # 2026-12-11 reflection: a URL match alone is not
+                # enough — rolling pages (release changelogs such as
+                # code.claude.com/docs/en/changelog) keep one URL for
+                # every release, so [1367] v2.1.345 was flagged as a
+                # repeat of Oct 26's [511] purely on URL. Require the
+                # titles to also be near-duplicates (or title-less)
+                # before a shared URL counts as the same story.
+                url_dup_33 = None
                 if url_33 and url_33 in prior_urls_33:
-                    dup_33 = prior_urls_33[url_33]
+                    cand_33 = prior_urls_33[url_33]
+                    ctoks_33 = _title_tokens_33(it_33.get("title"))
+                    ptoks_33 = _title_tokens_33(cand_33.get("title"))
+                    if not ctoks_33 or not ptoks_33 or (
+                            len(ctoks_33 & ptoks_33)
+                            / min(len(ctoks_33), len(ptoks_33))) >= 0.7:
+                        url_dup_33 = cand_33
+                if url_dup_33 is not None:
+                    dup_33 = url_dup_33
                 else:
                     toks_33 = _title_tokens_33(it_33.get("title"))
                     vers_33 = _versions_33(it_33.get("title"))
