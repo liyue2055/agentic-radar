@@ -1152,6 +1152,26 @@ def check_digest(markdown: str, expected_ids=None, items=None,
         def _versions_33(t):
             return set(re.findall(r"\d+\.\d+(?:\.\d+)?", (t or "").lower()))
 
+        # 2026-12-12 reflection: containment alone false-positives on
+        # scaffolding tokens — [1384] GPT-6.3 Astra flagged against
+        # Oct 16's [285] GPT-6 Pro parallel agents on shared tokens
+        # openai/gpt/6/pro/chatgpt/to/in (7/9) with no shared
+        # distinctive token. A title near-duplicate must also share
+        # at least three distinctive tokens outside stopwords and
+        # vendor/product scaffolding; true repeats ([1391]/[1361]
+        # sharing kimi, mythos, cyber, ranges) clear that bar easily.
+        generic_33 = {
+            "the", "a", "an", "to", "in", "on", "for", "and", "or",
+            "of", "with", "by", "at", "from", "adds", "add", "new",
+            "via", "per", "its", "it", "is",
+            "openai", "anthropic", "google", "meta", "microsoft",
+            "chatgpt", "gpt", "claude", "gemini", "codex", "pro",
+            "plus",
+        }
+
+        def _distinctive_shared_33(a, b):
+            return len((a & b) - generic_33) >= 3
+
         prior_urls_33 = {}
         prior_titles_33 = []
         for pit in prior_items:
@@ -1181,8 +1201,9 @@ def check_digest(markdown: str, expected_ids=None, items=None,
                     ctoks_33 = _title_tokens_33(it_33.get("title"))
                     ptoks_33 = _title_tokens_33(cand_33.get("title"))
                     if not ctoks_33 or not ptoks_33 or (
-                            len(ctoks_33 & ptoks_33)
-                            / min(len(ctoks_33), len(ptoks_33))) >= 0.7:
+                            (len(ctoks_33 & ptoks_33)
+                             / min(len(ctoks_33), len(ptoks_33))) >= 0.7
+                            and _distinctive_shared_33(ctoks_33, ptoks_33)):
                         url_dup_33 = cand_33
                 if url_dup_33 is not None:
                     dup_33 = url_dup_33
@@ -1200,7 +1221,9 @@ def check_digest(markdown: str, expected_ids=None, items=None,
                             containment_33 = (
                                 len(toks_33 & ptoks_33)
                                 / min(len(toks_33), len(ptoks_33)))
-                            if containment_33 >= 0.7:
+                            if (containment_33 >= 0.7
+                                    and _distinctive_shared_33(
+                                        toks_33, ptoks_33)):
                                 dup_33 = pit
                                 break
                 if dup_33 is not None:
