@@ -60,6 +60,12 @@ PRIMARY_HOSTS = (
     # despite its minimax.io URL, and gov.uk (the CMA, and AISI via
     # aisi.gov.uk) could never pass the host gates at all.
     "minimax.io", "gov.uk",
+    # 2026-12-13 reflection: Artificial Analysis is the named
+    # evaluator gate 34 already requires as the primary source for
+    # its own measurements — [1413][1414] (AA's Ember 1.1 model page
+    # and article) were falsely flagged no-primary by gates 18/28/31
+    # because the evaluator's own host was missing here.
+    "artificialanalysis.ai",
 )
 
 # Phrases in a raw summary that cite a primary source even when the
