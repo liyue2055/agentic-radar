@@ -4,6 +4,7 @@ BEATS = {
     "claude-code": [
         "Claude Code release notes",
         "Anthropic Claude Code update",
+        "site:claude.com Claude Code changelog",
     ],
     "codex": [
         "OpenAI Codex release",
