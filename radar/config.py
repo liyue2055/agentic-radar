@@ -24,6 +24,7 @@ BEATS = {
     "gemini": [
         "Google Gemini agent release",
         "Gemini robotics agentic",
+        "site:blog.google Gemini agent",
     ],
     "openai": [
         "OpenAI agent announcement",
