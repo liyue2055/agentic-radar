@@ -66,6 +66,11 @@ PRIMARY_HOSTS = (
     # and article) were falsely flagged no-primary by gates 18/28/31
     # because the evaluator's own host was missing here.
     "artificialanalysis.ai",
+    # 2026-12-16: Meta's official newsroom (about.fb.com) is the
+    # primary surface for Muse launch announcements — the Dec 16
+    # Muse India post was falsely flagged no-primary by gates
+    # 28/29/30 because only engineering.fb.com was listed.
+    "about.fb.com",
 )
 
 # Phrases in a raw summary that cite a primary source even when the
