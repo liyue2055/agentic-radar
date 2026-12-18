@@ -34,7 +34,7 @@ BEATS = {
     "anthropic": [
         "Anthropic agent announcement",
         "Anthropic computer use",
-        "site:anthropic.com Claude Duet agent",
+        "site:claude.com Claude Duet",
     ],
     "kimi": [
         "Moonshot Kimi model release",
