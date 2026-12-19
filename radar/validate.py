@@ -71,6 +71,11 @@ PRIMARY_HOSTS = (
     # Muse India post was falsely flagged no-primary by gates
     # 28/29/30 because only engineering.fb.com was listed.
     "about.fb.com",
+    # 2026-12-19: Meta's official research blog (research.meta.ai)
+    # is the primary surface for Muse model releases — the Dec 19
+    # Muse Glimmer 1.5 [1516] and Muse Video 2 / Image 2 [1514]
+    # items both sit on it and were falsely flagged no-primary.
+    "research.meta.ai",
 )
 
 # Phrases in a raw summary that cite a primary source even when the
