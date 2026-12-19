@@ -14,6 +14,7 @@ BEATS = {
     "meta": [
         "Meta AI agent news",
         "Meta Llama agentic AI",
+        "site:research.meta.ai Muse",
     ],
     "muse": [
         "Muse Spark",
