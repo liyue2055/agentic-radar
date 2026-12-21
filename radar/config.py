@@ -32,6 +32,7 @@ BEATS = {
         "OpenAI agent announcement",
         "OpenAI operator agent",
         "site:openai.com agent announcement",
+        "site:openai.com research agent safety",
     ],
     "anthropic": [
         "Anthropic agent announcement",
