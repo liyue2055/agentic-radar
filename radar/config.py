@@ -54,6 +54,7 @@ BEATS = {
     "glm": [
         "Zhipu GLM release",
         "GLM coding agent",
+        "site:huggingface.co zai-org",
         "site:huggingface.co GLM model weights",
         "site:zhipu.ai GLM release",
     ],
