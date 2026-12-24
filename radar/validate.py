@@ -76,6 +76,12 @@ PRIMARY_HOSTS = (
     # Muse Glimmer 1.5 [1516] and Muse Video 2 / Image 2 [1514]
     # items both sit on it and were falsely flagged no-primary.
     "research.meta.ai",
+    # 2026-12-24: METR (metr.org) is the evaluator's own surface for
+    # its independent control assessment of Anthropic's agent
+    # monitoring — the Dec 22 report [1584] sits on it and was
+    # falsely flagged no-primary by gates 18/28/29/30/31, the same
+    # pattern as the artificialanalysis.ai addition on 2026-12-13.
+    "metr.org",
 )
 
 # Phrases in a raw summary that cite a primary source even when the
