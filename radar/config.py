@@ -45,6 +45,7 @@ BEATS = {
         "Kimi K2 agent",
         "site:huggingface.co Kimi model weights",
         "site:moonshot.cn Kimi release",
+        "site:kimi.com Kimi release",
     ],
     "minimax": [
         "MiniMax model release",
