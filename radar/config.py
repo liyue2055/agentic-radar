@@ -46,6 +46,7 @@ BEATS = {
         "site:huggingface.co Kimi model weights",
         "site:moonshot.cn Kimi release",
         "site:kimi.com Kimi release",
+        "site:artificialanalysis.ai Kimi K3.2 Flash",
     ],
     "minimax": [
         "MiniMax model release",
