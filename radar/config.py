@@ -59,6 +59,7 @@ BEATS = {
         "site:huggingface.co zai-org",
         "site:huggingface.co GLM model weights",
         "site:zhipu.ai GLM release",
+        "site:github.com vllm-project vllm releases",
     ],
     "mistral": [
         "Mistral model release",
