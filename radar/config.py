@@ -67,6 +67,7 @@ BEATS = {
         "Mistral agentic AI",
         "site:huggingface.co Mistral model weights",
         "site:mistral.ai model release",
+        "site:mistral.ai security Vibe",
         "OpenRouter Mistral model",
     ],
 }
