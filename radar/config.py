@@ -11,6 +11,7 @@ BEATS = {
         "ChatGPT Codex agent update",
         "site:github.com openai/codex releases",
         "site:openai.com Codex",
+        "site:help.openai.com Codex",
     ],
     "meta": [
         "Meta AI agent news",
@@ -27,6 +28,7 @@ BEATS = {
         "Google Gemini agent release",
         "Gemini robotics agentic",
         "site:blog.google Gemini agent",
+        "site:deepmind.google Gemini",
     ],
     "openai": [
         "OpenAI agent announcement",
@@ -40,6 +42,7 @@ BEATS = {
         "Anthropic computer use",
         "site:claude.com Claude Duet",
         "site:anthropic.com research",
+        "site:support.claude.com Claude",
     ],
     "kimi": [
         "Moonshot Kimi model release",
