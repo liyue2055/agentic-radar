@@ -36,6 +36,7 @@ BEATS = {
         "site:openai.com agent announcement",
         "site:openai.com research agent safety",
         "site:openai.com Agents API",
+        "site:microsoft.com Foundry Copilot model",
     ],
     "anthropic": [
         "Anthropic agent announcement",
