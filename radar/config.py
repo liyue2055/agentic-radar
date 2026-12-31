@@ -29,6 +29,7 @@ BEATS = {
         "Gemini robotics agentic",
         "site:blog.google Gemini agent",
         "site:deepmind.google Gemini",
+        "site:ai.google.dev Gemini API pricing",
     ],
     "openai": [
         "OpenAI agent announcement",
