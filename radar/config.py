@@ -70,6 +70,7 @@ BEATS = {
     "mistral": [
         "Mistral model release",
         "Mistral agentic AI",
+        "site:docs.mistral.ai models deprecated retired",
         "site:huggingface.co Mistral model weights",
         "site:mistral.ai model release",
         "site:mistral.ai security Vibe",
